@@ -24,10 +24,15 @@ export function populateSpeedFilter(games: GameMetrics[]): void {
 
 function filteredGames(): GameMetrics[] {
   const games = state.report?.games || [];
+  const query = state.filters.search;
   return games.filter((game) => {
     if (state.filters.result !== "all" && game.result !== state.filters.result) return false;
     if (state.filters.color !== "all" && game.color !== state.filters.color) return false;
     if (state.filters.speed !== "all" && game.speed !== state.filters.speed) return false;
+    if (query) {
+      const hay = `${game.opponent || ""} ${game.opening || ""} ${game.eco || ""}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
     return true;
   });
 }
@@ -81,11 +86,11 @@ export function renderGames(): void {
     row.appendChild(opponent);
 
     const color = el("td");
-    color.appendChild(el("span", `chip ${game.color}`, game.color === "white" ? "W" : "B"));
+    color.appendChild(el("span", `side-swatch ${game.color}`, game.color === "white" ? "White" : "Black"));
     row.appendChild(color);
 
     const result = el("td");
-    result.appendChild(el("span", `chip ${game.result}`, titleCase(game.result)));
+    result.appendChild(el("span", `result-text ${game.result}`, titleCase(game.result)));
     row.appendChild(result);
 
     row.appendChild(el("td", "num", String(game.player_rating ?? "—")));

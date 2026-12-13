@@ -94,7 +94,7 @@ function renderInstantList(points: TimingPoint[]): void {
 
     const head = el("span", "critical-move");
     head.appendChild(el("strong", null, `${moveNumber(move)}${move.color === "white" ? "." : "..."} ${move.san}`));
-    if (move.is_best) head.appendChild(el("span", "critical-badge", "best"));
+    if (move.is_best) head.appendChild(el("span", "critical-tag", "· Engine best"));
     row.appendChild(head);
 
     row.appendChild(el("span", "critical-meta", `vs ${game.opponent || "?"} · ${game.date || "?"}`));

@@ -36,7 +36,7 @@ function renderList(container: HTMLElement, items: CriticalMoment[], kind: "erro
     const number = move.move_no || Math.ceil(move.ply / 2);
     head.appendChild(el("strong", null, `${number}${move.color === "white" ? "." : "..."} ${move.san}`));
     if (move.is_best && kind === "find") {
-      head.appendChild(el("span", "critical-badge", "best"));
+      head.appendChild(el("span", "critical-tag", "· Engine best"));
     }
     row.appendChild(head);
 

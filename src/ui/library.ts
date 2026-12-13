@@ -65,11 +65,10 @@ function renderRow(entry: StoredReportInfo): HTMLElement {
   const main = el("div", "library-main");
   const title = el("div", "library-title");
   title.appendChild(el("strong", null, entry.username || "Unknown player"));
-  const score = el("span", "library-score", String(Math.round(entry.score)));
+  const score = el("span", "library-score", `${Math.round(entry.score)}/100`);
   score.style.color = scoreColor(entry.score);
-  score.style.borderColor = scoreColor(entry.score);
   title.appendChild(score);
-  title.appendChild(el("span", "library-verdict", entry.verdict || "—"));
+  title.appendChild(el("span", "library-verdict", `· ${entry.verdict || "—"}`));
   main.appendChild(title);
 
   const saved = entry.saved_at ? new Date(entry.saved_at).toLocaleString() : "unknown";

@@ -5,12 +5,17 @@ import { $, byId, clearNode, el, setText } from "./dom";
 import { els } from "./els";
 import { fmtInt, fmtNumber, fmtPct, scoreColor } from "./format";
 import { populateSpeedFilter, renderGames } from "./games";
+import { openGame } from "./modal";
 import { renderTiming } from "./timing";
 import { state } from "./state";
+import { reactToReportScore } from "./themes";
 
 export function renderReport(report: Report): void {
   state.report = report;
   state.finished = true;
+  state.filters.search = "";
+  const searchInput = document.getElementById("filter-search") as HTMLInputElement | null;
+  if (searchInput) searchInput.value = "";
   els.results.classList.remove("hidden");
   els.progressPanel.classList.add("hidden");
   document.getElementById("error-banner")?.classList.add("hidden");
@@ -43,13 +48,19 @@ export function renderReport(report: Report): void {
   renderGauge(summary);
   renderMetrics(metrics);
   renderMeta(meta, profile, metrics);
+  renderComponents(summary);
   renderReasons(summary);
-  drawGameChart(byId<SVGSVGElement>("game-chart"), report.games || []);
+  drawGameChart(byId<SVGSVGElement>("game-chart"), report.games || [], (game) => openGame(game));
   renderCritical();
   renderTiming();
   populateSpeedFilter(report.games || []);
   renderGames();
   setText(byId("disclaimer"), meta.disclaimer || "Statistical screening only — not proof of cheating.");
+
+  reactToReportScore(Number(summary.score) || 0);
+  els.results.classList.remove("is-entering");
+  void els.results.offsetWidth;
+  els.results.classList.add("is-entering");
 
   els.results.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -57,18 +68,43 @@ export function renderReport(report: Report): void {
 /** Redraw the report charts after a viewport change (e.g. phone rotation). */
 export function redrawReportCharts(): void {
   if (!state.report || els.results.classList.contains("hidden")) return;
-  drawGameChart(byId<SVGSVGElement>("game-chart"), state.report.games || []);
+  drawGameChart(byId<SVGSVGElement>("game-chart"), state.report.games || [], (game) => openGame(game));
   renderTiming();
 }
 
+let gaugeRaf = 0;
+
 function renderGauge(summary: Report["summary"]): void {
-  const score = Math.max(0, Math.min(100, Number(summary.score) || 0));
+  const score = Math.max(0, Math.min(100, Math.round(Number(summary.score) || 0)));
   const color = scoreColor(score);
   const card = $(".gauge-card");
   card.style.setProperty("--gauge-color", color);
   const circle = byId<SVGCircleElement>("gauge-value");
-  circle.style.strokeDashoffset = `${439.82 * (1 - score / 100)}`;
-  setText(byId("gauge-score"), String(score));
+  const scoreEl = byId("gauge-score");
+
+  if (gaugeRaf) window.cancelAnimationFrame(gaugeRaf);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || score === 0) {
+    circle.style.strokeDashoffset = `${439.82 * (1 - score / 100)}`;
+    setText(scoreEl, String(score));
+  } else {
+    circle.style.strokeDashoffset = "439.82";
+    setText(scoreEl, "0");
+    window.requestAnimationFrame(() => {
+      circle.style.strokeDashoffset = `${439.82 * (1 - score / 100)}`;
+    });
+    const start = performance.now();
+    const duration = 760;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setText(scoreEl, String(Math.round(score * eased)));
+      if (t < 1) gaugeRaf = window.requestAnimationFrame(step);
+      else gaugeRaf = 0;
+    };
+    gaugeRaf = window.requestAnimationFrame(step);
+  }
+
   setText(byId("verdict"), summary.verdict || "—");
   setText(
     byId("confidence"),
@@ -216,10 +252,64 @@ function engineLabel(mode: unknown, depth: unknown, sources: unknown): string {
   return "Mixed / auto";
 }
 
+function renderComponents(summary: Report["summary"]): void {
+  const container = byId("component-bars");
+  const sub = byId("components-summary");
+  clearNode(container);
+  const components = summary.components || [];
+  if (!components.length) {
+    setText(sub, "No component scores available");
+    container.appendChild(el("div", "critical-empty", "Not enough analysed moves to compute component deviations."));
+    return;
+  }
+
+  setText(sub, `Composite raw z: ${summary.raw_z >= 0 ? "+" : ""}${fmtNumber(summary.raw_z, 2)}`);
+
+  const MIN_Z = -2.5;
+  const MAX_Z = 4.5;
+  const SPAN = MAX_Z - MIN_Z;
+  const ZERO_PCT = ((0 - MIN_Z) / SPAN) * 100;
+
+  components.forEach((comp) => {
+    const row = el("div", "comp-row");
+    const head = el("div", "comp-head");
+    head.appendChild(el("span", "comp-label", comp.label));
+    const zVal = Number(comp.z) || 0;
+    const zNode = el("span", "comp-z", `${zVal >= 0 ? "+" : ""}${zVal.toFixed(2)}σ · w ${comp.weight}`);
+    zNode.style.color =
+      zVal >= 2 ? "var(--red)" : zVal >= 1 ? "var(--amber)" : zVal <= -0.5 ? "var(--green)" : "var(--muted)";
+    head.appendChild(zNode);
+    row.appendChild(head);
+
+    const track = el("div", "comp-track");
+    const zero = el("div", "comp-zero");
+    zero.style.left = `${ZERO_PCT.toFixed(2)}%`;
+    track.appendChild(zero);
+
+    const clamped = Math.max(MIN_Z, Math.min(MAX_Z, zVal));
+    const fillPct = ((clamped - MIN_Z) / SPAN) * 100;
+    const fill = el("div", "comp-fill");
+    if (clamped >= 0) {
+      fill.style.left = `${ZERO_PCT.toFixed(2)}%`;
+      fill.style.width = `${Math.max(1, fillPct - ZERO_PCT).toFixed(2)}%`;
+      fill.style.background = zVal >= 2 ? "var(--red)" : zVal >= 1 ? "var(--amber)" : "var(--gold)";
+    } else {
+      fill.style.left = `${fillPct.toFixed(2)}%`;
+      fill.style.width = `${Math.max(1, ZERO_PCT - fillPct).toFixed(2)}%`;
+      fill.style.background = "var(--teal)";
+    }
+    track.appendChild(fill);
+    row.appendChild(track);
+
+    if (comp.detail) row.appendChild(el("div", "comp-detail", comp.detail));
+    container.appendChild(row);
+  });
+}
+
 function renderReasons(summary: Report["summary"]): void {
   const container = byId("reasons");
   clearNode(container);
-  const reasons = summary.reasons || [];
+  const reasons = [...(summary.reasons || [])];
   if (!reasons.length) {
     reasons.push({
       severity: "info",
@@ -227,31 +317,27 @@ function renderReasons(summary: Report["summary"]): void {
       detail: "The screen did not find any large anomaly in the selected metrics.",
     });
   }
+  const severityLabels: Record<string, string> = {
+    high: "High signal",
+    medium: "Moderate signal",
+    low: "Elevated",
+    info: "Note",
+  };
   reasons.forEach((reason) => {
-    const node = el("div", `reason ${reason.severity || "info"}`);
-    const icon = el(
-      "div",
-      "reason-icon",
-      reason.severity === "high"
-        ? "!"
-        : reason.severity === "medium"
-          ? "~"
-          : reason.severity === "low"
-            ? "↑"
-            : "i",
-    );
-    const body = el("div");
-    body.appendChild(el("div", "reason-title", reason.title || "Signal"));
-    body.appendChild(el("div", "reason-detail", reason.detail || ""));
-    node.appendChild(icon);
-    node.appendChild(body);
+    const sev = reason.severity || "info";
+    const node = el("div", `reason ${sev}`);
+    const head = el("div", "reason-head");
+    head.appendChild(el("div", "reason-title", reason.title || "Signal"));
+    head.appendChild(el("span", "reason-severity", severityLabels[sev] || "Note"));
+    node.appendChild(head);
+    node.appendChild(el("div", "reason-detail", reason.detail || ""));
     container.appendChild(node);
   });
 
   const components = summary.components || [];
   const strongest = components
     .slice(0, 3)
-    .map((component) => `${component.label} (z ${component.z > 0 ? "+" : ""}${component.z})`);
+    .map((component) => `${component.label} (${component.z > 0 ? "+" : ""}${component.z}σ)`);
   setText(
     byId("reasons-sub"),
     strongest.length

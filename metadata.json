@@ -1,0 +1,5 @@
+{
+  "name": "KnightWatch",
+  "description": "Statistical fair-play scanner for Lichess, Chess.com, and PGN games powered by Stockfish WebAssembly in the browser.",
+  "requestFramePermissions": []
+}

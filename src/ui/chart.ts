@@ -29,7 +29,11 @@ function setChartViewBox(svg: SVGSVGElement, width: number, height: number): voi
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
 }
 
-export function drawGameChart(svg: SVGSVGElement, games: GameMetrics[]): void {
+export function drawGameChart(
+  svg: SVGSVGElement,
+  games: GameMetrics[],
+  onSelect?: (game: GameMetrics) => void,
+): void {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   const { width, height } = chartSize(svg, 900, 240);
   setChartViewBox(svg, width, height);
@@ -71,7 +75,7 @@ export function drawGameChart(svg: SVGSVGElement, games: GameMetrics[]): void {
   });
 
   const slot = plotW / ordered.length;
-  const barW = Math.max(2, Math.min(22, slot * 0.66));
+  const barW = Math.max(3, Math.min(24, slot * 0.68));
   ordered.forEach((game, index) => {
     const score = Number(game.suspicion) || 0;
     const x = left + slot * index + (slot - barW) / 2;
@@ -80,13 +84,16 @@ export function drawGameChart(svg: SVGSVGElement, games: GameMetrics[]): void {
     bar.setAttribute("x", String(x));
     bar.setAttribute("y", String(y));
     bar.setAttribute("width", String(barW));
-    bar.setAttribute("height", String(Math.max(1, top + plotH - y)));
+    bar.setAttribute("height", String(Math.max(2, top + plotH - y)));
     bar.setAttribute("rx", String(Math.min(3, barW / 2)));
     bar.setAttribute("fill", scoreColor(score));
-    bar.setAttribute("opacity", "0.9");
+    bar.setAttribute("opacity", "0.92");
     bar.setAttribute("class", "chart-bar");
+    if (onSelect) {
+      bar.addEventListener("click", () => onSelect(game));
+    }
     const title = svgEl("title");
-    title.textContent = `${game.date || "unknown date"} · ${game.color === "white" ? "White" : "Black"} vs ${game.opponent}\nResult: ${game.result} · ACPL ${game.acpl ?? "—"} · Accuracy ${game.accuracy ?? "—"}%\nSignal ${score}/100`;
+    title.textContent = `${game.date || "unknown date"} · ${game.color === "white" ? "White" : "Black"} vs ${game.opponent}\nResult: ${game.result} · ACPL ${game.acpl ?? "—"} · Accuracy ${game.accuracy ?? "—"}%\nSignal ${score}/100 (click to inspect)`;
     bar.appendChild(title);
     svg.appendChild(bar);
   });
@@ -130,15 +137,15 @@ export function drawEvalChart(svg: SVGSVGElement, game: GameMetrics): void {
   gradient.setAttribute("y2", "1");
   const stopTop = svgEl("stop");
   stopTop.setAttribute("offset", "0%");
-  stopTop.setAttribute("stop-color", "#4fd1c5");
+  stopTop.setAttribute("stop-color", "#2dd4bf");
   stopTop.setAttribute("stop-opacity", "0.35");
   const stopMid = svgEl("stop");
   stopMid.setAttribute("offset", "50%");
-  stopMid.setAttribute("stop-color", "#4fd1c5");
+  stopMid.setAttribute("stop-color", "#2dd4bf");
   stopMid.setAttribute("stop-opacity", "0.04");
   const stopBottom = svgEl("stop");
   stopBottom.setAttribute("offset", "100%");
-  stopBottom.setAttribute("stop-color", "#ff6b6b");
+  stopBottom.setAttribute("stop-color", "#f87171");
   stopBottom.setAttribute("stop-opacity", "0.35");
   gradient.appendChild(stopTop);
   gradient.appendChild(stopMid);
@@ -151,9 +158,7 @@ export function drawEvalChart(svg: SVGSVGElement, game: GameMetrics): void {
   centerLine.setAttribute("x2", String(width - right));
   centerLine.setAttribute("y1", String(center));
   centerLine.setAttribute("y2", String(center));
-  centerLine.setAttribute("stroke", "#2a3a4c");
-  centerLine.setAttribute("stroke-width", "1");
-  centerLine.setAttribute("stroke-dasharray", "4 4");
+  centerLine.setAttribute("class", "eval-zero-line");
   svg.appendChild(centerLine);
 
   const moves = gameMoves(game).filter(
@@ -192,10 +197,7 @@ export function drawEvalChart(svg: SVGSVGElement, game: GameMetrics): void {
     "d",
     points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" "),
   );
-  line.setAttribute("fill", "none");
-  line.setAttribute("stroke", "#b8c6d6");
-  line.setAttribute("stroke-width", "1.6");
-  line.setAttribute("stroke-linejoin", "round");
+  line.setAttribute("class", "eval-line");
   svg.appendChild(line);
 
   points.forEach(({ x, y, move }) => {
@@ -204,10 +206,10 @@ export function drawEvalChart(svg: SVGSVGElement, game: GameMetrics): void {
     const dot = svgEl("circle");
     dot.setAttribute("cx", String(x));
     dot.setAttribute("cy", String(y));
-    dot.setAttribute("r", judgment === "blunder" ? "3.4" : "2.6");
+    dot.setAttribute("r", judgment === "blunder" ? "3.5" : "2.6");
     dot.setAttribute(
       "fill",
-      judgment === "blunder" ? "#ff6b6b" : judgment === "mistake" ? "#f08c4c" : "#f5b84c",
+      judgment === "blunder" ? "#f87171" : judgment === "mistake" ? "#fb923c" : "#f59e0b",
     );
     const title = svgEl("title");
     title.textContent = `${moveNumber(move)}${move.color === "white" ? "." : "..."} ${move.san} · eval ${fmtPawns(move.eval_cp)} · ${judgment}`;
@@ -310,10 +312,10 @@ export function drawTimingChart(svg: SVGSVGElement, points: TimingPoint[]): void
   fastLine.setAttribute("x2", String(width - right));
   fastLine.setAttribute("y1", String(fastY));
   fastLine.setAttribute("y2", String(fastY));
-  fastLine.setAttribute("stroke", "#4fd1c5");
+  fastLine.setAttribute("stroke", "#2dd4bf");
   fastLine.setAttribute("stroke-width", "1");
   fastLine.setAttribute("stroke-dasharray", "5 5");
-  fastLine.setAttribute("opacity", "0.45");
+  fastLine.setAttribute("opacity", "0.5");
   svg.appendChild(fastLine);
   const fastLabel = svgEl("text");
   fastLabel.setAttribute("x", String(width - right));
@@ -329,9 +331,9 @@ export function drawTimingChart(svg: SVGSVGElement, points: TimingPoint[]): void
     const dot = svgEl("circle");
     dot.setAttribute("cx", String(x));
     dot.setAttribute("cy", String(y));
-    dot.setAttribute("r", move.is_best ? "3.4" : "2.6");
+    dot.setAttribute("r", move.is_best ? "3.5" : "2.6");
     dot.setAttribute("fill", judgmentColor(move));
-    dot.setAttribute("opacity", "0.85");
+    dot.setAttribute("opacity", "0.86");
     const title = svgEl("title");
     title.textContent = `${game.opponent || "?"} · ${moveNumber(move)}${move.color === "white" ? "." : "..."} ${move.san}\nThink time ${time.toFixed(1)}s · tension ${(tension * 100).toFixed(0)}%${move.is_best ? " · engine best" : ""}`;
     dot.appendChild(title);
@@ -340,9 +342,9 @@ export function drawTimingChart(svg: SVGSVGElement, points: TimingPoint[]): void
 }
 
 function judgmentColor(move: MoveView): string {
-  if (move.judgment === "blunder") return "#ff6b6b";
-  if (move.judgment === "mistake") return "#f08c4c";
-  if (move.judgment === "inaccuracy") return "#f5b84c";
-  if (move.is_best) return "#4fd1c5";
+  if (move.judgment === "blunder") return "#f87171";
+  if (move.judgment === "mistake") return "#fb923c";
+  if (move.judgment === "inaccuracy") return "#f59e0b";
+  if (move.is_best) return "#2dd4bf";
   return "#8fa0b5";
 }

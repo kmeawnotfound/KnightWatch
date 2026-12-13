@@ -4,7 +4,9 @@ import { els } from "./els";
 import { fmtDuration, titleCase } from "./format";
 import { clearError, showError, toast } from "./notify";
 import { renderReport } from "./report";
+import { setShaderEnergy } from "./shader-bg";
 import { jobs, state } from "./state";
+import { reactToReportScore } from "./themes";
 
 const phaseLabels: Record<string, string> = {
   queued: "Queued",
@@ -19,12 +21,23 @@ const phaseLabels: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
+const STAGE_ORDER = ["profile", "fetching", "engine", "analyzing", "scoring"];
+
 export function setProgress(progress: { percent?: number }, phase: string, title: string): void {
   const percent = Math.max(0, Math.min(100, Number(progress.percent) || 0));
   els.progressPhase.textContent = phaseLabels[phase] || titleCase(phase || "working");
   els.progressTitle.textContent = title;
   els.progressPercent.textContent = `${Math.round(percent)}%`;
   els.progressFill.style.width = `${percent}%`;
+
+  const mapped = phase === "parsing" ? "fetching" : phase;
+  const activeIdx = mapped === "done" ? STAGE_ORDER.length : STAGE_ORDER.indexOf(mapped);
+  document.querySelectorAll<HTMLElement>("#progress-stages [data-stage]").forEach((node) => {
+    const idx = STAGE_ORDER.indexOf(node.dataset.stage || "");
+    node.classList.toggle("done", activeIdx >= 0 && idx < activeIdx);
+    node.classList.toggle("active", idx === activeIdx);
+  });
+  setShaderEnergy(0.35 + (percent / 100) * 0.5);
 }
 
 export function updateProgress(job: JobSnapshot): void {
@@ -156,6 +169,7 @@ export function newScan(): void {
   state.selectedGame = null;
   els.results.classList.add("hidden");
   els.progressPanel.classList.add("hidden");
+  reactToReportScore(null);
   enableForms();
   clearError();
   window.scrollTo({ top: 0, behavior: "smooth" });

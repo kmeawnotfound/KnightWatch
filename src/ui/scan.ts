@@ -7,6 +7,14 @@ import { jobs, state } from "./state";
 
 export type TabName = "lichess" | "chesscom" | "pgn" | "demo";
 
+export function syncTabIndicator(): void {
+  const active = document.querySelector<HTMLButtonElement>(".tabs .tab.active");
+  const indicator = document.getElementById("tab-indicator");
+  if (!active || !indicator) return;
+  indicator.style.width = `${active.offsetWidth}px`;
+  indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
 export function setTab(name: TabName): void {
   const mapping: Record<TabName, [string, string]> = {
     lichess: ["#tab-lichess", "#pane-lichess"],
@@ -20,6 +28,7 @@ export function setTab(name: TabName): void {
     $(tab).setAttribute("aria-selected", key === name ? "true" : "false");
     $(pane).classList.toggle("active", key === name);
   });
+  window.requestAnimationFrame(syncTabIndicator);
 }
 
 function clearJobParam(): void {

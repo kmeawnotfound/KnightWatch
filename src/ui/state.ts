@@ -32,7 +32,7 @@ export const state: UiState = {
   demo: false,
   sortKey: "suspicion",
   sortDir: "desc",
-  filters: { result: "all", color: "all", speed: "all" },
+  filters: { result: "all", color: "all", speed: "all", search: "" },
   lastLogCount: -1,
   finished: false,
   engineWorkers: 4,

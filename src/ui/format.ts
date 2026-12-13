@@ -42,12 +42,12 @@ export function fmtDuration(seconds: unknown): string {
 }
 
 export function scoreColor(score: number): string {
-  if (score < 30) return "#57d38c";
-  if (score < 45) return "#a3d977";
-  if (score < 60) return "#f5b84c";
-  if (score < 75) return "#f08c4c";
-  if (score < 88) return "#ff6b6b";
-  return "#e5484d";
+  if (score < 30) return "var(--signal-teal)";
+  if (score < 45) return "#34d399";
+  if (score < 60) return "#f59e0b";
+  if (score < 75) return "#fb923c";
+  if (score < 88) return "#f87171";
+  return "#ff4d4d";
 }
 
 export function scoreClass(score: number): string {

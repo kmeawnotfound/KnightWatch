@@ -29,6 +29,7 @@ export interface Filters {
   result: string;
   color: string;
   speed: string;
+  search: string;
 }
 
 export function gameMoves(game: GameMetrics | null | undefined): MoveView[] {
