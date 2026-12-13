@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "./MagneticButton";
+import { ScrambleText } from "./ScrambleText";
 import { SplitHeading } from "./SplitHeading";
+import { SpotlightTiltCard } from "./SpotlightTiltCard";
 
 interface StickyNarrativeProps {
   onStartScan: () => void;
@@ -51,8 +53,16 @@ const STEPS = [
 ];
 
 export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState(0);
   const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 70%", "end 60%"],
+  });
+  const spineScaleY = useTransform(scrollYProgress, [0, 1], [0.05, 1]);
+  const nodeTopPct = useTransform(scrollYProgress, [0, 1], ["4%", "96%"]);
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
@@ -76,18 +86,21 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
 
   return (
     <section
+      ref={sectionRef}
       id="sticky-narrative"
       className="scroll-mt-28 mx-auto w-full max-w-[1320px] px-4 py-20 sm:px-6 sm:py-24 border-t border-[var(--border-soft)]"
     >
       <div className="mb-12">
-        <span className="font-tech text-primary block mb-2">Forensic Methodology</span>
+        <span className="font-tech text-primary block mb-2">
+          <ScrambleText text="Forensic Methodology" scrambleOnHover />
+        </span>
         <SplitHeading
           text="Three deterministic stages from PGN to dossier."
           className="text-3xl sm:text-4xl max-w-[20ch]"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+      <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
         {/* Left Scrolling Steps */}
         <div className="lg:col-span-5 space-y-6 lg:space-y-12">
           {STEPS.map((step, idx) => {
@@ -99,40 +112,66 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
                   stepRefs.current[idx] = el;
                 }}
                 onClick={() => setActiveStep(idx)}
-                className={`rounded-2xl border p-6 transition-colors duration-200 cursor-pointer lg:min-h-[240px] flex flex-col justify-center ${
-                  isActive
-                    ? "border-primary/60 bg-card"
-                    : "border-border bg-card/40 opacity-70 hover:opacity-100"
-                }`}
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <span
-                    className={`font-mono text-xs font-bold tabular-nums ${
-                      isActive ? "text-primary" : "text-muted-foreground"
-                    }`}
-                  >
-                    {step.index}
-                  </span>
-                  <span className="font-tech text-muted-foreground">{step.kicker}</span>
-                </div>
-                <h3 className="font-heading text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-foreground mb-3">
-                  {step.title}
-                </h3>
-                <p className="text-[15px] leading-[1.6] text-muted-foreground max-w-[46ch]">
-                  {step.body}
-                </p>
+                <SpotlightTiltCard
+                  tilt={false}
+                  cursorLabel={`STAGE ${step.index}`}
+                  className={`rounded-2xl border p-6 transition-all duration-200 cursor-pointer lg:min-h-[240px] flex flex-col justify-center ${
+                    isActive
+                      ? "border-primary/60 bg-card"
+                      : "border-border bg-card/45 opacity-75 hover:opacity-100"
+                  }`}
+                >
+                  <div className="relative z-10 flex items-center gap-3 mb-3">
+                    <span
+                      className={`font-mono text-xs font-bold tabular-nums ${
+                        isActive ? "text-primary" : "text-muted-foreground"
+                      }`}
+                    >
+                      <ScrambleText text={step.index} scrambleOnHover />
+                    </span>
+                    <span className="font-tech text-muted-foreground">{step.kicker}</span>
+                  </div>
+                  <h3 className="relative z-10 font-heading text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-foreground mb-3">
+                    {step.title}
+                  </h3>
+                  <p className="relative z-10 text-[15px] leading-[1.6] text-muted-foreground max-w-[46ch]">
+                    {step.body}
+                  </p>
+                </SpotlightTiltCard>
               </div>
             );
           })}
         </div>
 
+        {/* Center Gutter Acid-Lime Laser Spine (Desktop) */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block pointer-events-none absolute left-[41.666%] top-4 bottom-4 w-px -translate-x-1/2"
+        >
+          <div className="h-full w-full bg-white/[0.06]" />
+          <motion.div
+            style={{ scaleY: spineScaleY }}
+            className="absolute inset-x-0 top-0 h-full origin-top bg-gradient-to-b from-primary via-primary to-[var(--signal-teal)] shadow-[0_0_12px_rgba(210,255,0,0.45)]"
+          />
+          <motion.div
+            style={{ top: nodeTopPct }}
+            className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_14px_#D2FF00]"
+          />
+        </div>
+
         {/* Right Sticky Morphing Stage */}
-        <div className="lg:col-span-7 lg:sticky lg:top-24">
-          <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 min-h-[400px] flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-4 border-b border-[var(--border-soft)] pb-4">
+        <div className="lg:col-span-7 lg:sticky lg:top-28">
+          <SpotlightTiltCard
+            tilt
+            maxTiltDeg={2}
+            cursorLabel="INSPECT"
+            className="rounded-2xl border border-border bg-card p-6 sm:p-8 min-h-[400px] flex flex-col justify-between"
+          >
+            <div className="relative z-10 flex items-center justify-between gap-4 border-b border-[var(--border-soft)] pb-4">
               <div className="flex items-center gap-3">
                 <span className="font-mono text-xs font-bold text-primary">
-                  STAGE {current.index}
+                  STAGE <ScrambleText key={current.index} text={current.index} />
                 </span>
                 <span className="font-tech text-muted-foreground">{current.kicker}</span>
               </div>
@@ -160,9 +199,8 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                className="py-6 space-y-6"
+                className="relative z-10 py-6 space-y-6"
               >
-                {/* Stage-specific visual diagram */}
                 {activeStep === 0 && (
                   <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--well)] p-5 font-mono text-xs space-y-2.5">
                     <div className="text-muted-foreground">
@@ -185,7 +223,7 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
                       <span className="text-[var(--signal-teal)]">pv: 27.Qg4 Re8 28.h4 Bf8</span>
                       <span className="text-primary font-semibold">+2.45 · depth 14</span>
                     </div>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {[1, 2, 3, 4].map((core) => (
                         <div
                           key={core}
@@ -212,7 +250,11 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
                       <div key={row.label} className="space-y-1">
                         <div className="flex justify-between font-mono text-[11px] tabular-nums">
                           <span className="text-muted-foreground">{row.label}</span>
-                          <span className={row.hot ? "text-primary font-semibold" : "text-[var(--signal-teal)]"}>
+                          <span
+                            className={`normal-case ${
+                              row.hot ? "text-primary font-semibold" : "text-[var(--signal-teal)]"
+                            }`}
+                          >
                             {row.val}
                           </span>
                         </div>
@@ -237,7 +279,7 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
                       className="rounded-lg border border-[var(--border-soft)] bg-[var(--well)] px-3.5 py-2.5"
                     >
                       <dt className="font-tech text-muted-foreground">{t.key}</dt>
-                      <dd className="mt-1 font-mono text-xs font-medium text-foreground truncate">
+                      <dd className="normal-case mt-1 font-mono text-xs font-medium text-foreground truncate">
                         {t.val}
                       </dd>
                     </div>
@@ -246,8 +288,8 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
               </motion.div>
             </AnimatePresence>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-4">
-              <MagneticButton radius={10}>
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-4">
+              <MagneticButton radius={20} cursorLabel="SCAN">
                 <Button size="sm" onClick={onStartScan}>
                   Scan a player now
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -257,7 +299,7 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
                 Compare clean GM baseline
               </Button>
             </div>
-          </div>
+          </SpotlightTiltCard>
         </div>
       </div>
     </section>

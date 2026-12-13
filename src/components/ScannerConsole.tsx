@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { CornerMarks } from "./CornerMarks";
 import type { ScanTab } from "./Header";
+import { SpotlightTiltCard } from "./SpotlightTiltCard";
 
 export interface LichessScanInput {
   username: string;
@@ -121,8 +122,11 @@ export function ScannerConsole({
   };
 
   return (
-    <section
+    <SpotlightTiltCard
+      as="section"
       id="scanner-console"
+      tilt={false}
+      cursorLabel="SCAN"
       className="relative scroll-mt-28 rounded-2xl border border-border bg-card p-6 sm:p-8 mb-6"
     >
       <CornerMarks />
@@ -769,6 +773,32 @@ export function ScannerConsole({
           </p>
         </TabsContent>
       </Tabs>
-    </section>
+
+      {/* Workstation live telemetry ticker bar */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-soft)] pt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground/80">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-block h-1.5 w-1.5 rounded-full ${
+              disabled
+                ? "bg-[var(--signal-caution)] animate-pulse"
+                : engineState === "ok"
+                  ? "bg-primary"
+                  : "bg-muted-foreground"
+            }`}
+            aria-hidden="true"
+          />
+          <span>
+            {disabled
+              ? "[SCAN ACTIVE · BACKGROUND FX PAUSED FOR THREAD THROUGHPUT]"
+              : engineState === "ok"
+                ? "[WASM READY] · [0 BYTES UPLOADED] · [INDEXEDDB MOUNTED]"
+                : `[${engineText.toUpperCase()}] · [0 BYTES UPLOADED] · [INDEXEDDB MOUNTED]`}
+          </span>
+        </div>
+        <span className="tabular-nums text-muted-foreground/60">
+          {`[DEPTH ${depth}] · [LOCAL CLIENT WORKER]`}
+        </span>
+      </div>
+    </SpotlightTiltCard>
   );
 }

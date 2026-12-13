@@ -69,6 +69,8 @@
   --eval-stroke: #18181b;
   --board-light: #e5e5e0;
   --board-dark: #6b7280;
+  --spotlight-border: rgba(63, 98, 18, 0.48);
+  --spotlight-glow: rgba(14, 116, 144, 0.07);
 }
 
 .dark {
@@ -105,6 +107,8 @@
   --eval-stroke: #e4e4e7;
   --board-light: #d4d4d8;
   --board-dark: #3f3f46;
+  --spotlight-border: rgba(210, 255, 0, 0.52);
+  --spotlight-glow: rgba(125, 249, 255, 0.055);
 }
 
 @layer base {
@@ -153,6 +157,97 @@
   background-size: 180px 180px;
 }
 
+/* Mouse-tracking 1px spotlight border & subtle inner sheen */
+.spotlight-card {
+  position: relative;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    280px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    var(--spotlight-border),
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: var(--spotlight-active, 0);
+  transition: opacity 200ms ease;
+  z-index: 15;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    440px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    var(--spotlight-glow),
+    transparent 62%
+  );
+  pointer-events: none;
+  opacity: var(--spotlight-active, 0);
+  transition: opacity 220ms ease;
+  z-index: 1;
+}
+
+/* Chromatic glitch + holographic scanline strictly on hover for Hero "silicon" word */
+.glitch-silicon {
+  position: relative;
+}
+
+.glitch-silicon:hover {
+  text-shadow:
+    -1px 0 0 rgba(125, 249, 255, 0.85),
+    1px 0 0 rgba(210, 255, 0, 0.85);
+}
+
+.glitch-silicon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(210, 255, 0, 0.16) 3px,
+    transparent 4px
+  );
+  transition: opacity 160ms ease;
+}
+
+.glitch-silicon:hover::after {
+  opacity: 1;
+}
+
+@media (pointer: fine) {
+  html.has-reticle body,
+  html.has-reticle a,
+  html.has-reticle button,
+  html.has-reticle [role="button"],
+  html.has-reticle [role="tab"] {
+    cursor: none !important;
+  }
+
+  html.has-reticle input,
+  html.has-reticle textarea,
+  html.has-reticle select,
+  html.has-reticle [contenteditable="true"] {
+    cursor: text !important;
+  }
+}
+
 @keyframes marquee-scroll {
   0% {
     transform: translate3d(0, 0, 0);
@@ -166,8 +261,11 @@
   animation: marquee-scroll 38s linear infinite;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+html[data-fx="reduced"] *,
+html[data-fx="reduced"] *::before,
+html[data-fx="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { BentoShowcase } from "@/components/BentoShowcase";
 import { CurtainPreloader } from "@/components/CurtainPreloader";
+import { ForensicReticle } from "@/components/ForensicReticle";
 import { GameReviewModal } from "@/components/GameReviewModal";
 import { Header, type ScanTab } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
@@ -18,6 +19,7 @@ import {
   type PgnScanInput,
 } from "@/components/ScannerConsole";
 import { ScanProgress } from "@/components/ScanProgress";
+import { SiliconChessCanvas } from "@/components/SiliconChessCanvas";
 import { SplitHeading } from "@/components/SplitHeading";
 import { StickyNarrative } from "@/components/StickyNarrative";
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,8 @@ interface InstallPromptEvent extends Event {
 }
 
 const THEME_KEY = "knightwatch:theme";
+const FX_KEY = "knightwatch:fx";
+type FxMode = "max" | "reduced";
 
 function isReport(value: unknown): value is Report {
   if (!value || typeof value !== "object") return false;
@@ -52,6 +56,16 @@ export function App() {
       return saved ? saved !== "alabaster" : true;
     } catch {
       return true;
+    }
+  });
+
+  const [fxMode, setFxMode] = useState<FxMode>(() => {
+    try {
+      const saved = window.localStorage.getItem(FX_KEY);
+      if (saved === "reduced" || saved === "max") return saved;
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "max";
+    } catch {
+      return "max";
     }
   });
 
@@ -118,6 +132,16 @@ export function App() {
       /* ignore */
     }
   }, [isDark]);
+
+  // Sync FX mode attribute on <html>
+  useEffect(() => {
+    document.documentElement.dataset.fx = fxMode;
+    try {
+      window.localStorage.setItem(FX_KEY, fxMode);
+    } catch {
+      /* ignore */
+    }
+  }, [fxMode]);
 
   // Engine status & cleanup
   useEffect(() => {
@@ -382,9 +406,13 @@ export function App() {
     smoothScrollTo(`#${id}`);
   };
 
+  const fxPaused = Boolean(activeJobId) || fxMode === "reduced";
+
   return (
     <div className="relative min-h-dvh flex flex-col">
       <CurtainPreloader />
+      <SiliconChessCanvas isDark={isDark} paused={fxPaused} />
+      <ForensicReticle disabled={fxMode === "reduced"} />
 
       {/* Fixed 3% Opacity Tactile SVG Noise Overlay */}
       <div
@@ -399,9 +427,8 @@ export function App() {
         onOpenLibrary={() => setLibraryOpen(true)}
       />
 
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         <HeroSection
-          isDark={isDark}
           onStartScan={() => jumpToConsoleTab("lichess")}
           onLoadDemo={(kind) => void handleLoadDemo(kind)}
         />
@@ -416,6 +443,7 @@ export function App() {
           }}
           onSelectTab={jumpToConsoleTab}
           onLoadDemo={(kind) => void handleLoadDemo(kind)}
+          fxPaused={fxPaused}
         />
 
         <StickyNarrative
@@ -503,7 +531,7 @@ export function App() {
         </div>
       </main>
 
-      <footer className="border-t border-[var(--border-soft)]">
+      <footer className="relative z-10 border-t border-[var(--border-soft)]">
         <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-3 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-display text-sm font-bold text-foreground tracking-[-0.035em]">
@@ -538,11 +566,26 @@ export function App() {
             </a>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <span>
               Client-side statistical screening with Stockfish 19 Lite WASM. Not affiliated with
               Lichess or Chess.com.
             </span>
+            <button
+              type="button"
+              onClick={() => setFxMode((m) => (m === "max" ? "reduced" : "max"))}
+              aria-pressed={fxMode === "reduced"}
+              data-cursor="FX"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-[var(--well)] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-foreground transition-colors hover:border-primary hover:text-primary cursor-pointer"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  fxMode === "max" ? "bg-primary" : "bg-muted-foreground"
+                }`}
+                aria-hidden="true"
+              />
+              {fxMode === "max" ? "FX: MAX" : "FX: REDUCED"}
+            </button>
             {installPrompt && (
               <Button variant="outline" size="xs" onClick={() => void handleInstallPwa()}>
                 <Download className="h-3 w-3" />
