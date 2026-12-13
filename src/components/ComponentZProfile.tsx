@@ -39,7 +39,7 @@ export function ComponentZProfile({ summary }: ComponentZProfileProps) {
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-5">
           <div>
-            <h3 className="font-display text-lg font-semibold">Component z-score profile</h3>
+            <h3 className="font-heading text-lg font-semibold tracking-[-0.025em]">Component z-score profile</h3>
             <p className="text-xs text-muted-foreground">
               Standard deviations from rating-expected human baseline across seven signals.
             </p>
@@ -118,7 +118,7 @@ export function ComponentZProfile({ summary }: ComponentZProfileProps) {
       {/* Signal drivers & analytical notes */}
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-4">
-          <h3 className="font-display text-lg font-semibold">Signal drivers</h3>
+          <h3 className="font-heading text-lg font-semibold tracking-[-0.025em]">Signal drivers</h3>
           <span className="font-mono text-xs text-muted-foreground">
             {strongest.length
               ? `Largest deviations: ${strongest.join(" · ")}`

@@ -86,7 +86,7 @@ export function CriticalMoments({ report, onSelectMove }: CriticalMomentsProps) 
   return (
     <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-4">
-        <h3 className="font-display text-lg font-semibold">Critical moments</h3>
+        <h3 className="font-heading text-lg font-semibold tracking-[-0.025em]">Critical moments</h3>
         <p className="text-xs text-muted-foreground">
           Decisions that shaped the games and fast engine matches. Click any row to open the board.
         </p>

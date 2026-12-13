@@ -321,7 +321,7 @@ function CompareView({
       </Button>
 
       <div>
-        <h4 className="font-display text-lg font-semibold">Report comparison</h4>
+        <h4 className="font-heading text-lg font-semibold tracking-[-0.025em]">Report comparison</h4>
         <p className="text-xs text-muted-foreground">
           Deltas are second report minus first report. Positive deltas are not automatically worse
           — read them alongside verdict and sample size.

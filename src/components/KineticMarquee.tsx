@@ -38,7 +38,7 @@ export function KineticMarquee() {
             >
               {MARQUEE_ITEMS.map((item) => (
                 <div key={`${loopIdx}-${item.term}`} className="flex items-center gap-4 shrink-0">
-                  <span className="font-display text-base sm:text-lg font-bold tracking-[-0.035em] text-foreground whitespace-nowrap">
+                  <span className="font-heading text-base sm:text-lg font-semibold tracking-[-0.025em] text-foreground whitespace-nowrap">
                     {item.term}
                   </span>
                   <span className="font-tech text-muted-foreground whitespace-nowrap">

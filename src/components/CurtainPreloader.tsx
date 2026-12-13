@@ -45,14 +45,16 @@ export function CurtainPreloader() {
           }}
           className="fixed inset-0 z-[100] flex flex-col justify-between bg-[#050507] text-[#f4f4f5] px-6 py-8 sm:px-10 sm:py-10 pointer-events-none"
         >
-          <div className="flex items-center justify-between font-tech text-zinc-400">
-            <span>KnightWatch</span>
-            <span>Client-Side Chess Forensics</span>
+          <div className="flex items-center justify-between text-zinc-400">
+            <span className="font-display text-sm font-extrabold tracking-[-0.04em] text-zinc-100">
+              KnightWatch
+            </span>
+            <span className="font-tech">Client-Side Chess Forensics</span>
           </div>
 
           <div className="flex flex-col gap-3">
             <div className="flex items-baseline justify-between gap-4">
-              <span className="font-display text-2xl sm:text-4xl font-extrabold tracking-[-0.04em] text-zinc-100">
+              <span className="font-heading text-2xl sm:text-4xl font-semibold tracking-[-0.025em] text-zinc-100">
                 Initializing WASM Pool
               </span>
               <span className="font-mono text-4xl sm:text-6xl font-bold tabular-nums tracking-tight text-[#D2FF00]">

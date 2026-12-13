@@ -49,7 +49,7 @@ export function GameSignalChart({ games, onSelectGame }: GameSignalChartProps) {
   return (
     <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-4">
-        <h3 className="font-display text-lg font-semibold">Game-by-game signal</h3>
+        <h3 className="font-heading text-lg font-semibold tracking-[-0.025em]">Game-by-game signal</h3>
         <p className="text-xs text-muted-foreground">
           Each bar shows an individual game&apos;s composite signal (0–100). Click any bar to
           inspect that game.

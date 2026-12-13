@@ -77,7 +77,7 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
   return (
     <section
       id="sticky-narrative"
-      className="mx-auto w-full max-w-[1320px] px-4 py-20 sm:px-6 sm:py-24 border-t border-[var(--border-soft)]"
+      className="scroll-mt-28 mx-auto w-full max-w-[1320px] px-4 py-20 sm:px-6 sm:py-24 border-t border-[var(--border-soft)]"
     >
       <div className="mb-12">
         <span className="font-tech text-primary block mb-2">Forensic Methodology</span>
@@ -115,7 +115,7 @@ export function StickyNarrative({ onStartScan, onLoadDemo }: StickyNarrativeProp
                   </span>
                   <span className="font-tech text-muted-foreground">{step.kicker}</span>
                 </div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.03em] text-foreground mb-3">
+                <h3 className="font-heading text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-foreground mb-3">
                   {step.title}
                 </h3>
                 <p className="text-[15px] leading-[1.6] text-muted-foreground max-w-[46ch]">

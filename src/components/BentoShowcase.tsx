@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 
@@ -67,7 +67,11 @@ export function BentoShowcase({
   onLoadDemo,
 }: BentoShowcaseProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [sigmaProbe, setSigmaProbe] = useState<number>(3.42);
+  const clipId = useId();
+  const tailGradId = useId();
+  const baseGradId = useId();
+
+  const [sigmaProbe, setSigmaProbe] = useState<number>(2.15);
   const [hoveredDot, setHoveredDot] = useState<string>("27.Qg4 · 0.9s · 74% tension");
   const [pipeSource, setPipeSource] = useState<ScanTab>("lichess");
   const [imgBroken, setImgBroken] = useState(false);
@@ -91,18 +95,23 @@ export function BentoShowcase({
           ? "99.4th percentile"
           : "99.97th percentile";
 
+  // SVG coordinate for interactive Gaussian threshold marker
+  const thresholdX = Math.max(40, Math.min(254, 112 + sigmaProbe * 36));
+  const gaussianPath = "M 12 125 C 48 124, 72 34, 112 34 C 152 34, 176 121, 268 125";
+  const gaussianArea = `${gaussianPath} Z`;
+
   return (
     <section
       ref={sectionRef}
       id="bento-showcase"
-      className="mx-auto w-full max-w-[1320px] px-4 py-20 sm:px-6 sm:py-24"
+      className="scroll-mt-28 mx-auto w-full max-w-[1320px] px-4 py-20 sm:px-6 sm:py-24"
     >
       <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
           <span className="font-tech text-primary block mb-2">System Architecture</span>
           <SplitHeading
             text="Built for statistical scrutiny, not guesswork."
-            className="text-3xl sm:text-4xl max-w-[18ch]"
+            className="text-3xl sm:text-4xl max-w-[20ch]"
           />
         </div>
         <p className="max-w-[48ch] text-[15px] leading-[1.6] text-muted-foreground">
@@ -113,13 +122,13 @@ export function BentoShowcase({
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:auto-rows-[minmax(230px,auto)]">
         {/* Module 1 (Wide 2 cols): Interactive Stockfish WASM Budget Controller */}
-        <article className="lg:col-span-2 rounded-2xl border border-border bg-card p-6 flex flex-col justify-between gap-6">
+        <article className="md:col-span-2 lg:col-span-2 rounded-2xl border border-border bg-card p-6 flex flex-col justify-between gap-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <span className="font-tech text-muted-foreground block mb-1.5">
                 01 · Multi-Core WASM Pool
               </span>
-              <h3 className="font-display text-2xl font-bold tracking-[-0.03em]">
+              <h3 className="font-heading text-xl sm:text-2xl font-semibold tracking-[-0.025em]">
                 Tune search depth before launch
               </h3>
             </div>
@@ -173,13 +182,13 @@ export function BentoShowcase({
           </div>
         </article>
 
-        {/* Module 2 (Tall 2 rows): Interactive Gaussian Baseline Monitor */}
+        {/* Module 2 (Tall 2 rows): Interactive Gaussian Baseline Monitor with Dynamic Rejection Tail */}
         <article className="lg:row-span-2 rounded-2xl border border-border bg-card p-6 flex flex-col justify-between gap-5">
           <div>
             <span className="font-tech text-muted-foreground block mb-1.5">
               02 · Z-Score Calibration
             </span>
-            <h3 className="font-display text-2xl font-bold tracking-[-0.03em]">
+            <h3 className="font-heading text-xl sm:text-2xl font-semibold tracking-[-0.025em]">
               Deviation from peer human curve
             </h3>
           </div>
@@ -187,12 +196,19 @@ export function BentoShowcase({
           <div className="rounded-xl border border-[var(--border-soft)] bg-[var(--well)] p-4">
             <svg viewBox="0 0 280 150" className="w-full h-36 overflow-visible" aria-hidden="true">
               <defs>
-                <linearGradient id="bento-gauss" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="var(--signal-teal)" stopOpacity="0.16" />
-                  <stop offset="65%" stopColor="var(--signal-teal)" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.35" />
+                <linearGradient id={baseGradId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--signal-teal)" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="var(--signal-teal)" stopOpacity="0.03" />
                 </linearGradient>
+                <linearGradient id={tailGradId} x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#D2FF00" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#D2FF00" stopOpacity="0.12" />
+                </linearGradient>
+                <clipPath id={clipId}>
+                  <rect x={thresholdX} y="0" width={Math.max(0, 280 - thresholdX)} height="130" />
+                </clipPath>
               </defs>
+
               <line
                 x1="12"
                 y1="125"
@@ -201,39 +217,50 @@ export function BentoShowcase({
                 stroke="var(--chart-grid)"
                 strokeWidth="1"
               />
+
+              {/* Base human Gaussian distribution */}
+              <path d={gaussianArea} fill={`url(#${baseGradId})`} />
+
+              {/* Dynamic right-tail rejection region clipped cleanly at thresholdX */}
               <path
-                d="M 12 125 C 48 124, 72 34, 112 34 C 152 34, 176 121, 268 125 Z"
-                fill="url(#bento-gauss)"
+                d={gaussianArea}
+                fill={`url(#${tailGradId})`}
+                clipPath={`url(#${clipId})`}
               />
+
               <path
-                d="M 12 125 C 48 124, 72 34, 112 34 C 152 34, 176 121, 268 125"
+                d={gaussianPath}
                 fill="none"
                 stroke="var(--signal-teal)"
                 strokeWidth="1.6"
               />
+
               {/* Clean GM marker (+0.26 sigma) */}
-              <line x1="122" y1="24" x2="122" y2="125" stroke="var(--signal-teal)" strokeDasharray="3 3" />
-              <circle cx="122" cy="36" r="4" fill="var(--signal-teal)" />
-              {/* Interactive probe marker */}
               <line
-                x1={Math.max(40, Math.min(254, 112 + sigmaProbe * 36))}
+                x1="122"
+                y1="24"
+                x2="122"
+                y2="125"
+                stroke="var(--signal-teal)"
+                strokeDasharray="3 3"
+              />
+              <circle cx="122" cy="36" r="3.8" fill="var(--signal-teal)" />
+
+              {/* Interactive threshold marker */}
+              <line
+                x1={thresholdX}
                 y1="14"
-                x2={Math.max(40, Math.min(254, 112 + sigmaProbe * 36))}
+                x2={thresholdX}
                 y2="125"
                 stroke="var(--primary)"
                 strokeWidth="1.5"
               />
-              <circle
-                cx={Math.max(40, Math.min(254, 112 + sigmaProbe * 36))}
-                cy="18"
-                r="4.5"
-                fill="var(--primary)"
-              />
+              <circle cx={thresholdX} cy="16" r="4.5" fill="var(--primary)" />
             </svg>
 
             <div className="mt-2 flex items-center justify-between font-mono text-xs tabular-nums">
-              <span className="text-muted-foreground">Probe threshold</span>
-              <span className="font-semibold text-primary">
+              <span className="text-muted-foreground">Rejection tail</span>
+              <span className="normal-case font-semibold text-primary">
                 +{sigmaProbe.toFixed(2)}σ · {probePercentile}
               </span>
             </div>
@@ -301,13 +328,18 @@ export function BentoShowcase({
             <span className="font-tech text-muted-foreground block mb-1.5">
               04 · Clock Cadence Matrix
             </span>
-            <h3 className="font-display text-xl font-bold tracking-[-0.03em]">
+            <h3 className="font-heading text-xl font-semibold tracking-[-0.025em]">
               Sub-3s moves under tension
             </h3>
           </div>
 
           <div className="rounded-lg border border-[var(--border-soft)] bg-[var(--well)] p-3">
-            <svg viewBox="0 0 220 96" className="w-full h-24" role="img" aria-label="Move think time vs tension clusters">
+            <svg
+              viewBox="0 0 220 96"
+              className="w-full h-24"
+              role="img"
+              aria-label="Move think time vs tension clusters"
+            >
               <line
                 x1="8"
                 y1="38"
@@ -340,19 +372,19 @@ export function BentoShowcase({
           </div>
         </article>
 
-        {/* Module 5 (Wide 2 cols): Zero-Knowledge Browser Pipeline Switcher */}
-        <article className="lg:col-span-2 rounded-2xl border border-border bg-card p-6 flex flex-col justify-between gap-5">
+        {/* Module 5 (Full 3-col span on desktop): Zero-Knowledge Browser Pipeline Switcher */}
+        <article className="md:col-span-2 lg:col-span-3 rounded-2xl border border-border bg-card p-6 flex flex-col justify-between gap-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="font-tech text-muted-foreground block mb-1.5">
                 05 · Zero-Server Pipeline
               </span>
-              <h3 className="font-display text-2xl font-bold tracking-[-0.03em]">
+              <h3 className="font-heading text-xl sm:text-2xl font-semibold tracking-[-0.025em]">
                 Everything computes inside this browser tab
               </h3>
             </div>
 
-            <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-[var(--well)] p-1">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-border bg-[var(--well)] p-1">
               {PIPELINE_SOURCES.map((src) => {
                 const active = src.id === pipeSource;
                 return (

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { CornerMarks } from "./CornerMarks";
 import type { ScanTab } from "./Header";
 
 export interface LichessScanInput {
@@ -122,8 +123,9 @@ export function ScannerConsole({
   return (
     <section
       id="scanner-console"
-      className="rounded-2xl border border-border bg-card p-6 sm:p-8 mb-6"
+      className="relative scroll-mt-28 rounded-2xl border border-border bg-card p-6 sm:p-8 mb-6"
     >
+      <CornerMarks />
       <Tabs
         value={activeTab}
         onValueChange={(val) => onTabChange(val as ScanTab)}
@@ -714,7 +716,7 @@ export function ScannerConsole({
                   <span aria-hidden="true">·</span>
                   <span>Score 22 / 100</span>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-foreground">
+                <h3 className="font-heading text-lg font-semibold tracking-[-0.025em] text-foreground">
                   GM broadcast sample
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -751,7 +753,7 @@ export function ScannerConsole({
                   <span aria-hidden="true">·</span>
                   <span>Score 89 / 100</span>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-foreground">
+                <h3 className="font-heading text-lg font-semibold tracking-[-0.025em] text-foreground">
                   Engine-assisted demo
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">

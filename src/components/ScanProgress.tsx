@@ -93,7 +93,7 @@ export function ScanProgress({ job, onCancel }: ScanProgressProps) {
           <span className="text-xs font-semibold tracking-wider uppercase text-primary">
             {PHASE_LABELS[phase] || titleCase(phase)}
           </span>
-          <h3 className="font-display text-xl font-semibold mt-0.5">{title}</h3>
+          <h3 className="font-heading text-xl font-semibold tracking-[-0.025em] mt-0.5">{title}</h3>
         </div>
         <div className="flex items-center gap-3 shrink-0">
           <span className="font-mono text-2xl font-bold tabular-nums text-primary">

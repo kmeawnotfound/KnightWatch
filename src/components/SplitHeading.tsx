@@ -2,14 +2,15 @@ import { motion } from "motion/react";
 
 interface SplitHeadingProps {
   text: string;
-  as?: "h1" | "h2" | "h3";
+  as?: "h2" | "h3";
   className?: string;
   highlightWord?: string;
 }
 
 /**
  * Masked word/line reveal heading (overflow-hidden + y: 105% -> 0%)
- * with tight -0.035em display letter spacing.
+ * rendered in crisp geometric sans (-0.025em tracking) while Syne
+ * stays reserved for the brand mark and Hero H1.
  */
 export function SplitHeading({
   text,
@@ -22,10 +23,11 @@ export function SplitHeading({
 
   return (
     <Tag
-      className={`font-display font-extrabold tracking-[-0.035em] leading-[1.03] text-balance ${className}`}
+      className={`font-heading font-semibold tracking-[-0.025em] leading-[1.08] text-balance ${className}`}
     >
       {words.map((word, idx) => {
-        const isHighlighted = highlightWord && word.toLowerCase().includes(highlightWord.toLowerCase());
+        const isHighlighted =
+          highlightWord && word.toLowerCase().includes(highlightWord.toLowerCase());
         return (
           <span
             key={`${word}-${idx}`}
@@ -37,8 +39,8 @@ export function SplitHeading({
               whileInView={{ y: "0%", opacity: 1 }}
               viewport={{ once: true, amount: 0.35 }}
               transition={{
-                duration: 0.55,
-                delay: idx * 0.04,
+                duration: 0.52,
+                delay: idx * 0.035,
                 ease: [0.16, 1, 0.3, 1],
               }}
             >

@@ -101,7 +101,7 @@ export function App() {
   const smoothScrollTo = useCallback((target: HTMLElement | string | null) => {
     if (!target) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -24, duration: 1.05 });
+      lenisRef.current.scrollTo(target, { offset: -112, duration: 1.05 });
     } else if (typeof target === "string") {
       document.querySelector(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
@@ -423,7 +423,7 @@ export function App() {
           onLoadDemo={(kind) => void handleLoadDemo(kind)}
         />
 
-        <div className="mx-auto w-full max-w-[1320px] px-4 py-16 sm:px-6 sm:py-20 border-t border-[var(--border-soft)]">
+        <div className="scroll-mt-28 mx-auto w-full max-w-[1320px] px-4 py-16 sm:px-6 sm:py-20 border-t border-[var(--border-soft)]">
           <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <span className="font-tech text-primary block mb-1.5">Forensic Workstation</span>

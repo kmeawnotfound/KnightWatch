@@ -131,7 +131,7 @@ export function TimingAnalysis({ games, onSelectMove }: TimingAnalysisProps) {
   return (
     <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between mb-5">
-        <h3 className="font-display text-lg font-semibold">Think time vs position tension</h3>
+        <h3 className="font-heading text-lg font-semibold tracking-[-0.025em]">Think time vs position tension</h3>
         <p className="text-xs text-muted-foreground">
           Balanced positions demand deeper calculation. Fast, accurate moves in tense positions
           appear bottom-right.

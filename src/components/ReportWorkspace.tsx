@@ -73,7 +73,7 @@ export function ReportWorkspace({
           <span className="text-xs font-semibold tracking-widest uppercase text-primary">
             Forensic Report
           </span>
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.035em] mt-0.5">
+          <h2 className="font-heading text-2xl sm:text-3xl font-semibold tracking-[-0.025em] mt-0.5">
             {title}
           </h2>
           <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">{subtitle}</p>

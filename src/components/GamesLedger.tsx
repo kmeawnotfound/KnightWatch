@@ -109,7 +109,7 @@ export function GamesLedger({ games, onSelectGame }: GamesLedgerProps) {
     <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between mb-4">
         <div>
-          <h3 className="font-display text-lg font-semibold">Games ledger</h3>
+          <h3 className="font-heading text-lg font-semibold tracking-[-0.025em]">Games ledger</h3>
           <p className="font-mono text-xs tabular-nums text-muted-foreground">
             {filtered.length} of {games.length} games
           </p>
